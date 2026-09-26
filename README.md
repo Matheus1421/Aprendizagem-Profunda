@@ -1,21 +1,17 @@
 # Aprendizagem-Profunda
-O foco desse repositório é o desenvolvimento de um projeto da disciplina de Aprendizagem Profunda
+Esse repositório será utilizado para desenvolvimento do trabalho final da disciplina de Aprendizagem Profunda
 
-## ETL — itens a tratar
+## Extração dos dados
+Podem ser ou baixados acessando a página https://cseweb.ucsd.edu/~jmcauley/datasets.html?fbclid=IwAR0AAvqd2YGYyOsFc9NyQiH59nGsyBoqyDf8QhMJPP5J8cOdbIuLjDuMLYg#amazon_reviews ou utilizando a biblioteca Hugginface datasets (Precisa ser versão menos que a 4.0, o requeriments do pojeto já está na 3.6 que é suficiente), usando o seguinte código: 
 
-Levantamento feito a partir da exploração inicial da categoria `All_Beauty` (`notebooks/exploração_inicial.ipynb`).
+```python
+import datasets
+datasets.logging.set_verbosity_error()
+dataset = load_dataset("McAuley-Lab/Amazon-Reviews-2023", "raw_review_All_Beauty", trust_remote_code=True)
+```
 
-Legenda da evidência:
-- **Confirmado**: aparece nas saídas de `head()`, `info()` ou `value_counts()` do notebook.
-- **Verificar**: suspeita que ainda precisa ser checada com código.
-
-### Extract
-
-| # | O que fazer | Evidência | Status |
-|---|---|---|---|
-| E1 | Carregar avaliações (`raw_review_<Categoria>`) e metadados (`raw_meta_<Categoria>`) com `load_dataset` | Confirmado: funciona no notebook (`datasets<4`) | Feito |
-| E2 | Converter `Dataset` → DataFrame com `.to_pandas()` | Confirmado: `df_reviews` com 701.528 linhas e `df_meta` com 112.590 linhas | Feito |
-| E3 | Em categorias grandes, reduzir colunas (`.select_columns`) e linhas (`.filter`) **antes** do `.to_pandas()` | Os dados vão inteiros para a RAM no `.to_pandas()` | Pendente |
+## Tratamento dos dados
+Analisando a saída dos dados em um primeiro momento, identifiquei a necessidade de tratamento dos dados para por explorar eles melhor, as tabelas abaixo por tabela mostram o que cada uma precisa que seja adequado.
 
 ### Transform — metadados (`df_meta`)
 
@@ -42,17 +38,3 @@ Legenda da evidência:
 | R5 | Descartar ou resumir `images` (ex.: tem foto) | Confirmado: `head()` mostra `[]` | Pendente |
 | R6 | Remover avaliações duplicadas (`user_id` + `parent_asin` + `timestamp`) | Verificar | Pendente |
 | R7 | Tratar `title` e `text` vazios | Verificar: `""` conta como preenchido no `info()` | Pendente |
-
-### Load
-
-| # | O que fazer | Evidência | Status |
-|---|---|---|---|
-| L1 | Salvar as tabelas limpas em Parquet em `data/processed/` | Evita reprocessar a cada reinício do kernel | Pendente |
-
-### Ordem de execução
-
-1. Limpar metadados, começando por `price` (M1–M3).
-2. Filtrar avaliações por período e pelos produtos que sobraram (R2–R3).
-3. Salvar em Parquet (L1).
-
-A agregação das avaliações por produto (uma linha por produto) fica fora deste ETL e será definida junto com as variáveis do modelo.
