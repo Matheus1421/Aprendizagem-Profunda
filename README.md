@@ -106,7 +106,10 @@ Nos testes, **cerca de 80% (ou mais) dos produtos não têm preço** (`price` nu
 
 **Grupo escolhido: 3 - Eletrônicos e Tecnologia**, com as quatro categorias: `Video_Games`, `Software`, `Cell_Phones_and_Accessories` e `Electronics`.
 
-Para caber no Colab gratuito, o pipeline usa no máximo **100 mil produtos com preço por categoria** (`MAX_PRODUCTS`), sorteados com semente fixa (`SEED = 42`, a mesma amostra a cada execução). Video_Games e Software entram inteiras; Cell_Phones e Electronics entram como amostra, e só as reviews dos produtos sorteados são mantidas.
+Para caber no Colab gratuito (e nos notebooks de experimento), o pipeline usa dois limites:
+
+- no máximo **100 mil produtos com preço por categoria** (`MAX_PRODUCTS`), sorteados com semente fixa (`SEED = 42`, a mesma amostra a cada execução). Video_Games e Software entram inteiras; Cell_Phones e Electronics entram como amostra;
+- no máximo **20 reviews por produto** (`MAX_REVIEWS_PER_PRODUCT`), as mais recentes do período, que são as mais próximas do preço coletado em 2023. Sem esse limite, produtos populares (com milhares de reviews) estouraram a RAM do Colab na primeira execução.
 
 Números de itens e reviews tirados de [amazon-reviews-2023.github.io](https://amazon-reviews-2023.github.io/).
 
@@ -122,6 +125,7 @@ Cell_Phones e Electronics somam dezenas de GB de dados brutos, então o ETL do g
 2. Abrir `notebooks/etl_colab.ipynb` no Colab, com ambiente **CPU**.
 3. Criar o secret `HF_TOKEN` (token **Write**) e, se o repositório for privado, `GITHUB_TOKEN`.
 4. Rodar todas as células. O notebook apaga os arquivos brutos depois de cada categoria (`clear_cache=True`), publica no Hub, confere os dados publicados e marca a versão como `grupo3-v1`.
+5. Cada categoria é salva em `/content/processed/parts/` assim que termina. Se a sessão cair, basta rodar de novo: as categorias já salvas são puladas.
 
 ### No PC (categorias pequenas)
 
@@ -209,7 +213,9 @@ Aprendizagem-Profunda/
 ├── data/
 │   └── processed/    # saída do ETL em Parquet (não versionado; publicada no HF Hub)
 ├── notebooks/
-│   ├── etl_colab.ipynb          # roda o ETL do grupo 3 no Colab e publica no HF Hub
+│   ├── etl_colab.ipynb              # via HF: ETL do grupo 3 no Colab, publica no HF Hub
+│   ├── gcp_01_ingestao_bronze.ipynb # via GCP: bruto das 4 categorias → Cloud Storage (bronze)
+│   ├── gcp_02_bronze_bigquery.ipynb # via GCP: bronze no BigQuery (amazon_bronze)
 │   └── exploração_inicial.ipynb
 ├── src/
 │   └── pipeline.py   # ETL
