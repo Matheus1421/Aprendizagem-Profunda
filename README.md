@@ -93,6 +93,8 @@ Aprendizagem-Profunda/
 │   │   ├── checks/                      # conferências de cada camada
 │   │   └── README.md                    # regras de tratamento
 │   └── eda/                             # consultas de análise exploratória
+├── docs/
+│   └── ambiente_gcp.md                 # ambiente no Google Cloud em detalhe
 ├── requirements.txt
 └── README.md
 ```
@@ -105,7 +107,33 @@ O repositório tem dois eixos, cada um dividido entre **dados** e **uso**:
 
 ## 4. Arquitetura do projeto
 
-*Em construção: diagrama do caminho completo, da origem do dataset até os resultados dos experimentos.*
+```mermaid
+flowchart LR
+    A["<b>Amazon Reviews 2023</b><br/>dado bruto · 4 categorias"]
+    B["<b>Google Cloud</b><br/>data lake + data warehouse<br/>bronze → silver → gold"]
+    C["<b>Experimentos</b><br/>Colab · Keras"]
+    D["<b>Análise exploratória</b><br/>BigQuery"]
+    E["<b>Resultados</b><br/>métricas · energia (CodeCarbon)<br/>relatório"]
+
+    A -- "ingestão" --> B
+    B -- "tabelas gold" --> C
+    B -- "tabelas gold" --> D
+    C --> E
+    D --> E
+
+    classDef fonte fill:#FFFFFF,stroke:#9AA4B2,color:#1F2A37
+    classDef nuvem fill:#E6F1FB,stroke:#185FA5,color:#042C53
+    classDef consumo fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+    classDef resultado fill:#EEEDFE,stroke:#534AB7,color:#26215C
+    class A fonte
+    class B nuvem
+    class C,D consumo
+    class E resultado
+```
+
+Os dados brutos são levados para o Google Cloud, onde passam pelas camadas bronze, silver e gold. As tabelas da camada gold alimentam os experimentos (notebooks no Colab, com Keras) e a análise exploratória (consultas no BigQuery), e os dois geram os resultados do relatório.
+
+O detalhamento do ambiente no Google Cloud (recursos, tabelas, o que roda onde, permissões e custos) está em [`docs/ambiente_gcp.md`](docs/ambiente_gcp.md).
 
 ## 5. Acesso aos dados
 
